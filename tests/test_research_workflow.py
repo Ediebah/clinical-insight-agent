@@ -232,3 +232,17 @@ def test_app_displays_clarification_after_approval(monkeypatch):
     next(button for button in app.button if "Run analysis" in button.label).click().run()
     app.button(key="approve_analysis_spec").click().run()
     assert any("thresholds required" in str(item.value) for item in app.warning)
+
+
+def test_in_memory_adapter_example_runs_without_a_key(capsys):
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[1] / "examples/in_memory_adapter.py"
+    spec = importlib.util.spec_from_file_location("in_memory_adapter_example", path)
+    example = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(example)
+    example.main()
+    output = capsys.readouterr().out
+    assert "Normal read: 20 rows" in output
+    assert "run_spec refused truncated frame: The cohort is truncated" in output
+    assert "does not establish data provenance or clinical validity" in output
